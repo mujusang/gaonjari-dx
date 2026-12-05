@@ -6823,8 +6823,12 @@ try { DXAPI.token = localStorage.getItem('gaonjari_dx_token_v1') || ''; } catch 
 
 function dxUrl() { return DXAPI.mini ? 'api/dx' : DXAPI.url; }
 
+/* Supabase 함수 문지기(verify_jwt)를 지나는 공개 키 — 앱에 넣어도 되는 키입니다 */
+var DX_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5Z29xdGlyd29kY2x3ZG55ZmF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjE2ODgsImV4cCI6MjExMTg5NzY4OH0.VM9iyzUWnbA4oTAc_wBpgUtYV1e4ph-zdME3ECsSXII';
+
 function dxHeaders() {
   var h = { 'Content-Type': 'application/json' };
+  if (!DXAPI.mini) { h['apikey'] = DX_ANON; h['Authorization'] = 'Bearer ' + DX_ANON; }
   if (DXAPI.token) h['x-dx-token'] = DXAPI.token;
   if (window.__DX_MINI_KEY) h['x-dx-key'] = window.__DX_MINI_KEY;
   return h;
@@ -7468,7 +7472,7 @@ document.addEventListener('keydown', dxKeyCapture, true);
     if (!v) { if (m) { m.textContent = '비밀번호를 입력해 주십시오.'; m.className = 'lock-msg'; } return; }
     if (b) { b.disabled = true; b.textContent = '확인 중…'; }
     if (m) { m.textContent = ''; m.className = 'lock-msg'; }
-    fetch(dxUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'auth', pw: v }) })
+    fetch(dxUrl(), { method: 'POST', headers: dxHeaders(), body: JSON.stringify({ op: 'auth', pw: v }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error && j.error.message) || '실패');
