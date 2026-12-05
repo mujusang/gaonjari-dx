@@ -4714,14 +4714,14 @@ function syStatusLine(){
 function syCard(){
   var h = '<div class="card" id="sync-card">';
   h += '<h2><span class="no">☁️</span>내 구글 동기화<span class="src">개인 비공개 시트 · 암호문만</span></h2>';
-  h += '<p class="card-sub">PC·아이폰·한의원 어디서 열어도 <b>환자 기록과 ⭐ 내 상용방</b>이 같아집니다. 올라가는 것은 <b>이 브라우저에서 암호로 잠근 암호문</b>뿐이라, 원장님 개인 구글 시트에도 평문이 남지 않습니다.</p>';
+  h += '<p class="card-sub">PC·아이폰·한의원 어디서 열어도 <b>환자 기록과 ⭐ 내 상용방</b>이 같아집니다. 올라가는 것은 <b>이 브라우저에서 암호로 잠근 암호문</b>뿐이라, 본인 개인 구글 시트에도 평문이 남지 않습니다.</p>';
   h += '<div class="pat-io" style="margin-bottom:6px">';
   h += '<button class="btn mini" type="button" data-sync="open">⚙ 설정·동기화</button>';
   h += '<button class="btn mini" type="button" data-sync="push">⬆ 지금 저장</button>';
   h += '<button class="btn mini" type="button" data-sync="pull">⬇ 불러오기</button>';
   h += '<span class="pw" id="sync-line">' + esc(syStatusLine()) + '</span>';
   h += '</div>';
-  h += '<div class="legend">이 칸(주소·열쇠·자동 백업)은 <b>이 브라우저에만</b> 저장됩니다. 다른 원장님이 같은 주소를 열어도 원장님의 환자 기록·상용방·시트 주소는 보이지 않고, 그분 기록도 이쪽으로 오지 않습니다.</div>';
+  h += '<div class="legend">이 칸(주소·열쇠·자동 백업)은 <b>이 브라우저에만</b> 저장됩니다. 다른 기기나 다른 분이 같은 주소를 열어도 이 기록·상용방·시트 주소는 보이지 않고, 그쪽 기록도 이리로 오지 않습니다.</div>';
   h += '</div>';
   return h;
 }
