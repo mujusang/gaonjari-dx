@@ -1,0 +1,6 @@
+[
+ {"range":"patients_sync!A1:F1","values":[["rev","updated_at","device_label","part_index","part_count","encrypted_payload"]]},
+ {"range":"presets_sync!A1:F1","values":[["rev","updated_at","device_label","part_index","part_count","encrypted_payload"]]},
+ {"range":"saju_sync!A1:F1","values":[["rev","updated_at","device_label","part_index","part_count","encrypted_payload"]]},
+ {"range":"meta!A1:B1","values":[["key","value"]]}
+]
