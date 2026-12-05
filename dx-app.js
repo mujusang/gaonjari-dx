@@ -6893,7 +6893,8 @@ function dxAdopt(r) {
   SR.view = sr.view; SR.edit = sr.edit; SR.dw = sr.dw; SR.seun = sr.seun; SR.month = sr.month;
   if (sr.form) SR.form = sr.form;
   SR.loaded = true;
-  if (ses.CUS) CUS.list = ses.CUS.list;
+  if (ses.CUS) { CUS.list = ses.CUS.list; dxSaveCUS(); }
+  if (ses.SR) dxSaveSR();
   if (ses.CUS_ON) { Object.keys(CUS_ON).forEach(function (k) { delete CUS_ON[k]; }); Object.assign(CUS_ON, ses.CUS_ON); }
   if (ses.QT) QT.turns = ses.QT.turns;
   if (ses.TRK) TRK.mode = ses.TRK.mode === 'pub' ? 'pub' : 'personal';
@@ -7118,6 +7119,7 @@ window.__dxLocked = function () {
 
 function dxBoot() {
   DXAPI.ready = true;
+  try { dxLoadSR(); } catch (e) {}
   dxPatchPathnum();
   dxRender(['panel', 'results']);
   try { firstRunHelp(); } catch (e) {}
@@ -7451,6 +7453,41 @@ function dxSrExport() {
   document.body.appendChild(a); a.click();
   setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1200);
   toast('사주 명단 ' + SR.list.length + '명을 JSON으로 내보냈습니다');
+}
+
+/* ── 이 기기에 남는 것: 상용방(CUS)·사주 명단(SR) ─────────────────────
+   서버는 계산만 하고, 저장은 예전처럼 이 브라우저가 합니다(키도 그대로). */
+var SR_KEY = 'gaonjari_saju_roster_v1';
+var SR_ENC_KEY = 'gaonjari_saju_roster_enc_v1';
+var SR_AAD = 'gaonjari-dx-saju-v1';
+
+function dxLoadSR() {
+  try {
+    var o = JSON.parse(localStorage.getItem(SR_KEY) || 'null');
+    if (o && Array.isArray(o.list)) { SR.list = o.list; }
+  } catch (e) {}
+  SR.loaded = true;
+  /* 개인 잠금으로 암호화해 둔 명단은 잠금을 풀면 함께 열립니다 */
+  var rec = null;
+  try { rec = JSON.parse(localStorage.getItem(SR_ENC_KEY) || 'null'); } catch (e) {}
+  if (rec && window.crypto && window.crypto.subtle && typeof PAT !== 'undefined' && PAT.key && typeof patBytes === 'function') {
+    window.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: patBytes(rec.iv), additionalData: new TextEncoder().encode(SR_AAD), tagLength: 128 },
+      PAT.key, patBytes(rec.ct)
+    ).then(function (buf) {
+      var o = JSON.parse(new TextDecoder().decode(buf));
+      if (o && Array.isArray(o.list)) { SR.list = o.list; SR.loaded = true; }
+    }).catch(function () {});
+  }
+}
+function dxSaveSR() {
+  try {
+    localStorage.setItem(SR_KEY, JSON.stringify({ v: 1, list: SR.list, at: new Date().toISOString() }));
+    localStorage.removeItem(SR_ENC_KEY);
+  } catch (e) {}
+}
+function dxSaveCUS() {
+  try { localStorage.setItem('gaonjari_dx_custom_rx_v1', JSON.stringify(CUS)); } catch (e) {}
 }
 
 /* IT 로컬 저장(환자 기록·상용방·대화)은 원본 그대로 이 기기에 남깁니다 */
