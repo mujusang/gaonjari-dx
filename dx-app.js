@@ -6817,7 +6817,8 @@ var DXAPI = {
   seq: 0,
   ready: false,
   busy: 0,
-  timer: 0
+  timer: 0,
+  sv: 0
 };
 try { DXAPI.token = localStorage.getItem('gaonjari_dx_token_v1') || ''; } catch (e) {}
 
@@ -7032,9 +7033,11 @@ function dxRender(want, keep) {
   if (!DXAPI.ready) return;
   dxQueue(function (done) {
     var k = keep === false ? null : dxScrollKeep();
+    var sv = DXAPI.sv;
     DXAPI.busy++;
     dxPost({ op: 'render', tab: S.meta.mode, want: want || ['panel', 'results'], session: dxSession() }, function (r) {
       DXAPI.busy--;
+      if (sv !== DXAPI.sv) { done(); dxRender(want, false); return; }   /* 보내는 사이에 손댔으면 새 상태로 다시 */
       dxAdopt(r); dxApply(r); if (k) dxScrollBack(k);
       done();
     }, function (j) { DXAPI.busy--; dxFail(j); done(); });
@@ -7045,7 +7048,9 @@ function dxAct(a, opt) {
   opt = opt || {};
   dxQueue(function (done) {
     var k = opt.keep === false ? null : dxScrollKeep();
+    var sv = DXAPI.sv;
     dxPost({ op: 'act', tab: a.tab || S.meta.mode, a: a, session: dxSession() }, function (r) {
+      if (sv !== DXAPI.sv) { dxAdopt(r); done(); return; }   /* 상태는 받되 화면은 새로 그립니다 */
       dxAdopt(r); dxApply(r); if (k) dxScrollBack(k);
       done();
     }, function (j) { dxFail(j); done(); });
@@ -7123,6 +7128,7 @@ function dxAttr(el, k) { return el && el.getAttribute ? el.getAttribute(k) : nul
 
 function dxClickCapture(ev) {
   if (!DXAPI.ready) return;
+  DXAPI.sv++;
   var t = ev.target;
   if (!t || !t.closest) return;
   var g;
@@ -7338,6 +7344,7 @@ function dxClickCapture(ev) {
 /* ── 입력·선택을 서버로 ───────────────────────────────────────────── */
 function dxInputCapture(ev) {
   if (!DXAPI.ready) return;
+  DXAPI.sv++;
   var t = ev.target;
   if (!t || !t.getAttribute) return;
   var id = t.id || '';
