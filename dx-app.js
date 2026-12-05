@@ -326,7 +326,7 @@ function syncRail(){
   if(r) r.outerHTML=stageRail();
 }
 function stageHd2(){
-  return '<div class="stage-hd"><span class="stn">2</span><div><b>2단계 · 처방 선택 & 제안·검토</b><span>소견에 맞춰 토글로 켜고, 각론·적용·감별·주의약재·궁합을 바로 봅니다</span></div></div>';
+  return '<div class="stage-hd"><span class="stn">2</span><div><b>2단계 · 처방 선택 & 제안·검토</b><span>소견에 맞춰 토글로 켜고, 고전사전·적용·감별·주의약재·궁합을 바로 봅니다</span></div></div>';
 }
 function stageHd3(){
   return '<div class="stage-hd"><span class="stn">3</span><div><b>3단계 · 최종 확정 → 표준 합방기</b><span>조제지 인쇄 · 복약지도 · 합방기 열기까지 한 번에</span></div></div>';
@@ -1398,7 +1398,7 @@ function habBlockHTML(b){
 
 function habCard(a){ return null; }
 
-/* 처방 제안·문의 상자 — 앱 안의 소견·각론·강의록만으로 답합니다(외부 API 없음) */
+/* 처방 제안·문의 상자 — 앱 안의 소견·고전사전·고전자료만으로 답합니다(외부 API 없음) */
 function habAskHTML(a, st){ return null; }
 
 
@@ -1514,8 +1514,8 @@ function habPlanCard(a){ return null; }
 
 /* ═══════════════════════════════════════════════════════════════
    7차 — 처방 제안·문의 (2026-11-30)
-   · 외부 API·유료 키 없이, 앱 안의 소견(S) · 각론 255방 사전(PRES)
-     · 강의록 90편 색인(occ·nt·cs·case·trap) · 확정 임상 규칙으로 답합니다.
+   · 외부 API·유료 키 없이, 앱 안의 소견(S) · 고전사전 255방 사전(PRES)
+     · 고전자료 90편 색인(occ·nt·cs·case·trap) · 확정 임상 규칙으로 답합니다.
    · ① 적응·복진 확증 ② 지금 소견과의 궁합 ③ 금기·함정·합방 변화
    ═══════════════════════════════════════════════════════════════ */
 var HAB_EVI = __dxInert;
@@ -1588,7 +1588,7 @@ function habAskNoName(q, a){
     var near = habAskNear(q);
     if(near.length) h += '<div class="aa-s"><h4>이 이름인가요?</h4><div class="aa-near">' +
       near.map(function(x){ return '<button type="button" class="btn mini" data-hab-ask="' + esc(x.n) + '은 어때?">' + esc(x.n) + '</button>'; }).join('') + '</div></div>';
-    else h += '<div class="aa-s"><p>『' + esc(q) + '』에 맞는 처방을 각론 255방·표준 합방기 549방에서 찾지 못했습니다. 처방 이름을 넣어 다시 물어 주십시오.</p></div>';
+    else h += '<div class="aa-s"><p>『' + esc(q) + '』에 맞는 처방을 고전사전 255방·표준 합방기 549방에서 찾지 못했습니다. 처방 이름을 넣어 다시 물어 주십시오.</p></div>';
   }
   h += '</div>';
   return h;
@@ -1774,17 +1774,17 @@ document.addEventListener('change', function(ev){
 });
 
 
-/* ── 각론 255방 사전 연결 ── */
+/* ── 고전사전 255방 사전 연결 ── */
 var PRES = __dxInert, PORDER = __dxInert;
 var PALIAS = __dxInert;
 function presOf(n){ return null; }
 function pname(n){ return null; }
 
-/* ── 새로 넣는 처방 (각론 255방 가운데 판정에 참여하는 방) ── */
+/* ── 새로 넣는 처방 (고전사전 255방 가운데 판정에 참여하는 방) ── */
 var F4 = __dxInert;
 Object.assign(F, F4);
 
-/* 3차까지의 복탄력 밴드 정정 — 각론 특집(백인은 복탄 3 이하, 백호는 3 이상) */
+/* 3차까지의 복탄력 밴드 정정 — 고전사전 특집(백인은 복탄 3 이하, 백호는 3 이상) */
 if(F['백호가인삼탕']) F['백호가인삼탕'].band = [1,3];
 if(F['백호가계지탕']) F['백호가계지탕'].band = [3,5];
 
@@ -1801,8 +1801,8 @@ OPT.chest.items.push({v:'정충',d:'심계·정충',p:'가슴이 두근거려 �
 PULSEL.push({v:'촉',l:'촉(促)'});
 
 /* ── 복진 항목 보강 ── */
-ABD.push({g:'흉협',k:'hypoWater',nm:'협하유수기',pg:'각론 50쪽',hint:'협하가 뻑뻑하고 물이 걸린 느낌 — 생강물',say:'협하유수기 · 生薑 8g 이상에서 걸림 — 시호·오수유 판정을 가림'});
-ABD.push({g:'배꼽·소복',k:'lowerBokdong',nm:'소복 박동(분돈)',pg:'각론 2쪽',hint:'아랫배 복대동맥이 두근거림',say:'소복 박동 · 氣從少腹上衝 — 桂枝加桂湯·苓桂甘棗湯'});
+ABD.push({g:'흉협',k:'hypoWater',nm:'협하유수기',pg:'고전사전 50쪽',hint:'협하가 뻑뻑하고 물이 걸린 느낌 — 생강물',say:'협하유수기 · 生薑 8g 이상에서 걸림 — 시호·오수유 판정을 가림'});
+ABD.push({g:'배꼽·소복',k:'lowerBokdong',nm:'소복 박동(분돈)',pg:'고전사전 2쪽',hint:'아랫배 복대동맥이 두근거림',say:'소복 박동 · 氣從少腹上衝 — 桂枝加桂湯·苓桂甘棗湯'});
 ABD_MAP.hypoWater = ABD[ABD.length-2];
 ABD_MAP.lowerBokdong = ABD[ABD.length-1];
 
@@ -1810,7 +1810,7 @@ ABD_MAP.lowerBokdong = ABD[ABD.length-1];
 PATHNUM.add('abd.hypoWater'); PATHNUM.add('abd.lowerBokdong');
 
 /* ═══════════════════════════════════════════════════════════════
-   4차 판정 규칙 — 각론 255방 · 11-26 확정 기준
+   4차 판정 규칙 — 고전사전 255방 · 11-26 확정 기준
    ═══════════════════════════════════════════════════════════════ */
 var R4 = __dxInert;
 Array.prototype.push.apply(R, R4);
@@ -2811,7 +2811,7 @@ function qtAnswerTurn(t){ return null; }
      진단을 그대로 되풀이하지 않고, 그 처방의 정식 명칭·구성·1첩
      용량·적응증·복진 기준을 카드로 내고, 대화 중인 환자가 있으면
      그 소견과의 궁합만 덧붙입니다.
-   — 합방기 549 · 각론 255 · 옥천당 탕제 · ⭐ 내 고유처방 어디에도
+   — 합방기 549 · 고전사전 255 · 옥천당 탕제 · ⭐ 내 고유처방 어디에도
      없으면 모른다고 밝히고, 그 자리에서 내 고유처방으로 등록하는
      폼을 엽니다(이 기기 localStorage, 기존 상용방 저장 키 그대로).
    ═══════════════════════════════════════════════════════════════ */
@@ -2820,7 +2820,7 @@ var RXQ_STOP = ['어떤','무슨','이거','그거','저거','이것','그것','
 var RXQ_IDX = null;
 function rxqNormName(s){ return null; }
 
-/* 처방 이름 색인 — ⭐ 내 고유처방(이름·별칭) · 합방기 549 · 각론 255 · 옥천당 탕제 */
+/* 처방 이름 색인 — ⭐ 내 고유처방(이름·별칭) · 합방기 549 · 고전사전 255 · 옥천당 탕제 */
 function rxqIndex(){ return null; }
 
 /* 글 안에서 아는 처방 이름 찾기 — 긴 이름이 먼저.
@@ -2839,7 +2839,7 @@ function rxqHints(cand){ return null; }
 function rxqParse(txt){ return null; }
 function rxqHasFinding(txt){ return null; }
 
-/* 이름 → 처방 자료 (내 고유처방 → 합방기 → 옥천당 → 각론 순) */
+/* 이름 → 처방 자료 (내 고유처방 → 합방기 → 옥천당 → 고전사전 순) */
 function rxqResolve(name){ return null; }
 
 /* 대화 중 그 환자의 상태 (직전 환자 턴의 누적 소견) */
@@ -4911,14 +4911,14 @@ try{ syLoad(); }catch(e){}
 /* ═══════════════════════════════════════════════════════════════════════
    11차 — ① 명리·역학 코어 (2026-12-01)
 
-   [대원칙] 최용선 원장님 복진이 1순위 중심축이고, 이 파일의 명리·기문·육효·
+   [대원칙] 원장님 복진이 1순위 중심축이고, 이 파일의 명리·기문·육효·
    객관 지표는 복진을 흔들지 않는 보조 레이어입니다.
    [재연성] 누가 돌려도 같은 순서로 같은 답이 나오도록 아래 고정 산식을 씁니다.
      ① 1순위 계절 조후 — 궁통보감 120격 조문(window.GT)
      ② 2순위 합·탐생망극 충 해소(야청 선생님 룰) → 통관·억부 용신
      ③ 3순위 월령 격국과 기신(경계 오행) 분리
      ④ 대운·세운(조후 기준 / 통관 기준 길흉 분리) + 과거 연도 역산 검증
-   [저작권] 개인용(원장님 전용)에서는 스승님 강의·계보를 그대로 참조하고,
+   [저작권] 개인용(원장님 전용)에서는 강의·를 그대로 참조하고,
    배포·판매용에서는 고전 원문(강평상한론·황제내경·동의보감·사상처방)과
    객관 지표만 표기합니다 — trkPub() 로 갈립니다.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -5820,7 +5820,7 @@ document.addEventListener('click', function(ev){
   if(trk){
     TRK.mode = (TRK.mode==='pub') ? 'personal' : 'pub';
     trkSave(); x11PaintTrk(); keepOpen(renderPanels); renderResults();
-    toast(TRK.mode==='pub' ? '배포·판매용 — 고전 원문과 객관 지표만 표기합니다' : '개인용 — 스승님 강의·계보 참조를 함께 엽니다');
+    toast(TRK.mode==='pub' ? '외부용 — 고전 원문과 객관 지표만 표기합니다' : '개인용 — 강의· 참조를 함께 엽니다');
     return;
   }
   var act = t.closest('[data-x11act]');
@@ -5856,7 +5856,7 @@ document.addEventListener('click', function(ev){
 
 /* ── 투트랙 표시 ─────────────────────────────────────────────────────── */
 function x11PaintTrk(){ return null; }
-/* 배포·판매용에서는 스승님 강의·계보 인용을 걷어내고 고전 조문만 남깁니다 */
+/* 배포·판매용에서는 강의· 인용을 걷어내고 고전 조문만 남깁니다 */
 function x11PubEvidence(n, i){ return null; }
 
 /* ── 시작 시 ─────────────────────────────────────────────────────────── */
@@ -6814,6 +6814,7 @@ var DXAPI = {
   url: window.__DX_API || 'https://tygoqtirwodclwdnyfaw.supabase.co/functions/v1/dx',
   token: '',
   mini: !!window.__GAON_DX_MINI,
+  role: '',
   seq: 0,
   ready: false,
   busy: 0,
@@ -6897,7 +6898,7 @@ function dxAdopt(r) {
   if (ses.SR) dxSaveSR();
   if (ses.CUS_ON) { Object.keys(CUS_ON).forEach(function (k) { delete CUS_ON[k]; }); Object.assign(CUS_ON, ses.CUS_ON); }
   if (ses.QT) QT.turns = ses.QT.turns;
-  if (ses.TRK) TRK.mode = ses.TRK.mode === 'pub' ? 'pub' : 'personal';
+  if (ses.TRK) { TRK.mode = ses.TRK.mode === 'pub' ? 'pub' : 'personal'; dxPaintTrkLabel(); }
   if (ses.dict) { DICT_Q = ses.dict.q || ''; DICT_FAM = ses.dict.fam || '전체'; }
   if (ses.qc) { QC.txt = ses.qc.txt || ''; QC.openFull = !!ses.qc.openFull; }
   if (ses.cusUI !== undefined) CUS_UI = ses.cusUI;
@@ -7110,6 +7111,7 @@ function dxHideLock() {
   var l = document.getElementById('lock');
   if (l) { l.hidden = true; l.setAttribute('aria-hidden', 'true'); }
   document.body.classList.remove('locked');
+  if (DXAPI.role) document.body.classList.add('role-' + DXAPI.role);
 }
 window.__dxLocked = function () {
   try { localStorage.removeItem('gaonjari_dx_token_v1'); } catch (e) {}
@@ -7121,8 +7123,40 @@ function dxBoot() {
   DXAPI.ready = true;
   try { dxLoadSR(); } catch (e) {}
   dxPatchPathnum();
+  dxApplyRole();
   dxRender(['panel', 'results']);
   try { firstRunHelp(); } catch (e) {}
+}
+
+/* ── 트랙(개인용/외부용)에 맞춰 화면 다듬기 ─────────────────────────
+   판정·근거는 전부 서버가 가립니다. 여기서는 원장님 전용 단추와 탭을
+   보이거나 숨기고, 원장님에게만  이력·참조를 받아 답니다. */
+var dxInternalLoaded = false;
+function dxPaintTrkLabel() {
+  var b = document.getElementById('btn-trk');
+  if (!b) return;
+  var sp = b.querySelector('span');
+  if (sp) sp.textContent = (TRK && TRK.mode === 'pub') ? '배포용' : '개인용';
+  b.classList.toggle('pub', !!(TRK && TRK.mode === 'pub'));
+}
+function dxApplyRole() {
+  var owner = DXAPI.role === 'owner';
+  var b = document.getElementById('btn-trk');
+  if (b) b.hidden = !owner;
+  var st = document.querySelector('.tabs button[data-mode="saju"]');
+  if (st) st.hidden = !owner;
+  var host = document.getElementById('app-root');
+  if (host) host.classList.toggle('trk-pub', !owner);
+  dxPaintTrkLabel();
+  if (owner) dxLoadInternal();
+}
+function dxLoadInternal() {
+  if (dxInternalLoaded) return;
+  dxInternalLoaded = true;
+  dxPost({ op: 'extra', kind: 'internal', tab: (S.meta && S.meta.mode) || 'quick', session: dxSession() }, function (r) {
+    var box = document.getElementById('help-internal');
+    if (box && r && r.html) { box.innerHTML = r.html; box.hidden = false; }
+  }, function () { dxInternalLoaded = false; });
 }
 
 /* ── 화면 조작을 서버로 넘기기 ─────────────────────────────────────── */
@@ -7502,7 +7536,7 @@ document.addEventListener('keydown', dxKeyCapture, true);
     dxHideLock();
     dxBoot();
   }
-  if (DXAPI.mini) { ready(); return; }
+  if (DXAPI.mini) { DXAPI.role = 'owner'; ready(); return; }
 
   var form = document.getElementById('lockForm');
   var pw = document.getElementById('lockPw');
@@ -7521,6 +7555,7 @@ document.addEventListener('keydown', dxKeyCapture, true);
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error && j.error.message) || '실패');
         DXAPI.token = j.token;
+        DXAPI.role = j.role === 'guest' ? 'guest' : 'owner';
         try { localStorage.setItem('gaonjari_dx_token_v1', j.token); } catch (e) {}
         ready();
       })
@@ -7534,7 +7569,7 @@ document.addEventListener('keydown', dxKeyCapture, true);
 
   if (DXAPI.token) {
     /* 저장해 둔 열쇠가 아직 살아 있는지 서버에 물어보고 바로 엽니다 */
-    dxPost({ op: 'boot' }, function () { ready(); }, function (j) {
+    dxPost({ op: 'boot' }, function (t) { DXAPI.role = (t && t.role === 'guest') ? 'guest' : 'owner'; ready(); }, function (j) {
       if (j && j.error && j.error.code === 'locked') { DXAPI.token = ''; try { localStorage.removeItem('gaonjari_dx_token_v1'); } catch (e) {} }
       dxShowLock('');
     });
@@ -7613,7 +7648,7 @@ document.addEventListener('keydown', dxKeyCapture, true);
     if (!t || !t.closest) return;
     if (t.closest('#btn-lock-app')) { window.GDXLock.lock(); return; }
     if (t.closest('#btn-help')) { openSheet('help'); return; }
-    if (t.closest('#btn-fb')) { openSheet('fb'); return; }
+    if (t.closest('#btn-fb') || t.closest('#btn-fb2')) { openSheet('fb'); return; }
     var x = t.closest('[data-sheet-close]');
     if (x) { closeSheet(x.getAttribute('data-sheet-close')); return; }
     var ty = t.closest('[data-fb-type]');

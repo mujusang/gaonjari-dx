@@ -1,47 +1,21 @@
-# 가온자리 진단툴 — 38차 · 서울 서버 판정
+# 가온자리 진단툴 — 공개 앞문
 
-부산 동래 가온자리한의원의 복진·육경병 변증·처방 선택·표준 합방 계산 도구입니다.
+이 저장소는 진단툴의 **앞문(껍데기)** 만 담습니다. 판정·처방·합방·지식은
+서울 Supabase Edge Function `dx` 가 만들어 내려줍니다.
 
-주소: **https://mujusang.github.io/gaonjari-dx/**
+- 주소: https://mujusang.github.io/gaonjari-dx/
+- 파일: `index.html`(화면) · `dx-app.js`(조작 껍데기) · `sync-gas/`(구글 시트 동기화)
+- 잠금: 두 갈래입니다.
+  - **개인용(원장님)** — 원장님 비밀번호. 강의 근거·판본 이력·참조 목록까지 모두 보입니다.
+  - **배포용(외부)** — 배포 코드. 고전 원서(상한론·금궤요략·동의보감 등)의 조문·출전·처방 구성과 결과만 보이고,
+    개인 참조·이력·참조 목록은 서버가 내려보내지 않습니다. 🔀 단추와 ☯ 사주 탭도 나오지 않습니다.
+- 피드백: 화면 위 `💬 피드백` · 바닥 `의견 보내기` → 구글 폼(가온자리 진단툴 피드백) → 30분마다 수신 확인.
+- 저장: 환자 기록·상용방·사주 명단은 각 기기의 브라우저(localStorage)에만 남습니다. 서버는 저장하지 않습니다.
 
-## 지금 구조
+## 다시 배포할 때
 
-| 대상 | 어디에 있나 | 하는 일 |
-|---|---|---|
-| 이 저장소(`index.html`·`dx-app.js`) | GitHub Pages | 화면 껍데기 — 입력을 받고, 서버가 그린 화면을 끼웁니다 |
-| 판정·처방·합방·지식 | 서울 Supabase Edge Function `dx` | 복진·육경병 변증·처방 매칭·표준 합방 계산·본초/처방 지식·맥진·사주명리 화면 |
-| 환자 기록·상용방·사주 명단 | 사용자 브라우저(localStorage) | 이 기기에만 저장. 서버로 저장하지 않습니다 |
-
-- 함수 주소: `POST https://tygoqtirwodclwdnyfaw.supabase.co/functions/v1/dx`
-- 리전: 서울(ap-northeast-2) · 프로젝트 `gaonjari-backend`
-- 잠금: 접속 비밀번호는 서버가 확인하고 30일짜리 서명 토큰을 돌려줍니다. 본문·자료는 서버에만 있습니다.
-- 입력값(복진·맥·설·문진·환자 인적사항)은 화면을 그리는 동안에만 서버로 갑니다. **저장하지 않습니다.**
-
-## 이 파일들을 고칠 때
-
-- `index.html` — 겉모습(스타일)·잠금 화면·화면 그릇. 앱 마크업이 그대로 들어 있습니다.
-- `dx-app.js` — 화면 조작(이벤트)과 이 기기에만 두는 기록(환자·상용방·사주 명단·동기화·PDF).
-  판정·처방·합방·지식은 들어 있지 않습니다 — 서버(`functions/dx`)가 그립니다.
-- 바꾼 뒤에는 브라우저 강제 새로고침 없이 반영되도록 `?v=` 숫자를 올려 주십시오.
-
-## 서버를 고칠 때
-
-작업 사본은 `work/supabase/functions/dx/` 입니다.
-
+```bash
+python3 work/dx-split/build/make_client.py web work/dx-split/pub/dx-app.js
+python3 work/dx-split/build/build_page.py web work/dx-split/pub/index.html
+cd work/dx-split/publish && git add -A && git commit -m "39차 투트랙·피드백" && git push
 ```
-python3 work/dx-split/build/make_core_gz.py work/supabase/functions/dx/core.mjs   # 원본 묶음
-cd work/supabase && python3 _build/deploy_function.py dx                          # 배포
-```
-
-원본(판정·지식 코드)은 저장소 밖 `work/gaonjari-dx/_build/src/` 에 있고, 서버 모듈에 gzip 으로 실립니다.
-
-## 확인한 것 (2026-12-05 · 38차)
-
-- 이관 전 라이브 화면과 새 화면에 같은 23가지 문진 대본을 넣어 **판정·처방·합방·사전 화면 글자가 23/23 같음**(공백·날짜 정규화 뒤 완전 일치).
-- 공개 페이지 콘솔 오류 0건, 잠금 → 복진 → 처방 → 합방 → 인쇄 흐름 동작.
-- 공개 파일에 처방 표·본초 자료·변증 규칙·조문이 없습니다(빈 자리표시자만 남음).
-
-## 원칙
-
-- 판독·처방을 대신하지 않습니다. 변증과 처방의 최종 결정은 복진을 포함한 대면 진찰로 원장님이 내립니다.
-- 환자 기록·사주 명단은 이 브라우저에만 저장되고 서버로 저장되지 않습니다.
