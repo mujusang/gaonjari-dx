@@ -1,0 +1,15 @@
+{
+  "name": "gaonjari-dx-ci",
+  "private": true,
+  "type": "module",
+  "description": "가온자리 진단툴 앞문 — 무료 자동검사(서울 서버 실호출 + 헤드리스 브라우저)",
+  "scripts": {
+    "test": "node tests/handlers.mjs && node tests/server-check.mjs && node tests/e2e.mjs",
+    "test:handlers": "node tests/handlers.mjs",
+    "test:server": "node tests/server-check.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

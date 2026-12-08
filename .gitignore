@@ -1,0 +1,5 @@
+
+# 무료 자동검사(CI) — 브라우저 꾸러미는 CI 가 그때그때 받습니다
+node_modules/
+package-lock.json
+tests/*.log

@@ -6899,7 +6899,10 @@ function dxAdopt(r) {
   if (ses.CUS_ON) { Object.keys(CUS_ON).forEach(function (k) { delete CUS_ON[k]; }); Object.assign(CUS_ON, ses.CUS_ON); }
   if (ses.QT) QT.turns = ses.QT.turns;
   if (ses.TRK) { TRK.mode = ses.TRK.mode === 'pub' ? 'pub' : 'personal'; dxPaintTrkLabel(); }
-  if (ses.dict) { DICT_Q = ses.dict.q || ''; DICT_FAM = ses.dict.fam || '전체'; }
+  if (ses.dict) {
+    /* 지금 처방 사전 검색칸을 치고 있으면 서버가 돌려준 옛 검색어로 덮지 않습니다 */
+    if (!dxDictTyping()) { DICT_Q = ses.dict.q || ''; DICT_FAM = ses.dict.fam || '전체'; }
+  }
   if (ses.qc) { QC.txt = ses.qc.txt || ''; QC.openFull = !!ses.qc.openFull; }
   if (ses.cusUI !== undefined) CUS_UI = ses.cusUI;
   window.__DX_LAST = r.meta || window.__DX_LAST;
@@ -6961,10 +6964,34 @@ function dxRestoreInputs(snap) {
   });
 }
 
+function dxDictTyping() {
+  try {
+    var q = document.getElementById('dict-q');
+    return !!(q && document.activeElement === q);
+  } catch (e) { return false; }
+}
+/* 처방 사전 머리의 '255방 찾음…' — 검색 결과에 맞춰 실제 건수로 고칩니다.
+   서버는 목록(dict-list)만 내려주고 이 글자는 첫 화면 것이라 그대로 남아 있었습니다.
+   검색어가 비면 서버가 준 첫 글자(전체 255방)로 돌립니다. */
+var DX_DICT_LEG = '';
+function dxDictCount() {
+  var lg = document.querySelector('#panel-dict .card .legend');
+  if (!lg) return;
+  if (!DX_DICT_LEG) DX_DICT_LEG = String(lg.textContent || '');
+  var q = String(DICT_Q || '').trim();
+  if (!q) { if (DX_DICT_LEG) lg.textContent = DX_DICT_LEG; return; }
+  var box = document.getElementById('dict-list');
+  var n = box ? box.querySelectorAll('article.dict-card').length : 0;
+  lg.textContent = n === 0
+    ? '찾는 처방이 없습니다 — 처방명·증상 말을 바꿔 다시 검색해 보십시오'
+    : (n >= 80 ? '80방 넘게 찾음 — 앞 80방만 표시, 검색으로 좁히십시오' : n + '방 찾음');
+}
+
 function dxApply(r) {
   if (r.panel) {
     var el = document.getElementById('panel-' + r.panel.tab);
     if (el) el.innerHTML = r.panel.html;
+    if (r.panel.tab === 'dict') { DX_DICT_LEG = ''; dxDictCount(); }
   }
   if (r.results !== undefined) {
     var box = document.getElementById('results');
@@ -6980,7 +7007,13 @@ function dxApply(r) {
     var dl = document.getElementById('dict-list');
     if (dl) dl.innerHTML = r.list;
     var dq = document.getElementById('dict-q');
-    if (dq && r.dictq !== undefined && dq.value !== r.dictq) dq.value = r.dictq;
+    /* 입력창을 서버 응답으로 되돌리지 않습니다 — 2026-12-08.
+       두 번째 검색어를 치는 도중 앞 검색의 응답이 늦게 닿으면 dictq(옛 검색어)로
+       입력창을 덮어써 글자가 지워졌습니다. 지금 치고 있는 칸이면 서버 값을 쓰지 않고,
+       보낸 검색어(DICT_Q)와 서버가 돌려준 dictq 가 같을 때만 맞춥니다. */
+    if (dq && r.dictq !== undefined && !dxDictTyping() && String(r.dictq) === String(DICT_Q)
+        && dq.value !== String(r.dictq)) dq.value = String(r.dictq);
+    dxDictCount();
   }
   if (r.bar) {
     var t = document.getElementById('mbar-title'), s2 = document.getElementById('mbar-sub');
