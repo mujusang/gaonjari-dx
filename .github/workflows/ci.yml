@@ -1,0 +1,47 @@
+name: 무료 자동검사
+
+# 가온자리 진단툴 앞문 — 푸시·PR 마다 토큰 없이 도는 검사
+#   ① data-* 단추 ↔ 손짓 1:1 대조 (화면 + 서울 서버가 그린 HTML)
+#   ② 서울 서버(functions/v1/dx) 실호출 — 문지기(401)·CORS, 코드가 있으면 처방 사전 2연속 검색
+#   ③ 헤드리스 Chromium — 콘솔 오류 0건 · 처방 사전 검색(건수 표시·입력창 유지)
+# 브라우저용 공개 anon 키만 씁니다. 잠금 풀기 코드는 시크릿 DX_EXT_CODE 에서만 읽고,
+# 없으면 ②③ 의 잠금 뒤 검사만 건너뜁니다(공개 저장소에 코드를 두지 않습니다).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DX_CODE: ${{ secrets.DX_EXT_CODE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 서버·손짓 대조 (서버 실호출)
+        run: |
+          node tests/handlers.mjs
+          node tests/server-check.mjs
+
+      - name: Chromium 받기
+        run: |
+          npm install --no-audit --no-fund --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: 화면 검사 (헤드리스 브라우저)
+        run: node tests/e2e.mjs
