@@ -7219,7 +7219,7 @@ function dxClickCapture(ev) {
   if ((g = t.closest('[data-hab-back]'))) { ev.stopImmediatePropagation(); var st0 = document.getElementById('hab-q'); dxAct({ t: 'habset', q: '' }); return; }
   if (t.closest('#hab-reset')) { ev.stopImmediatePropagation(); dxAct({ t: 'hab', op: 'reset' }); return; }
   if (t.closest('#hab-apply')) { ev.stopImmediatePropagation(); dxAct({ t: 'habapply' }); return; }
-  if (t.closest('#hab-rxgo')) { ev.stopImmediatePropagation(); var rx = document.getElementById('hab-rxtext'); dxAct({ t: 'habrx', text: rx ? rx.value : '' }); return; }
+  if (t.closest('#hab-rxgo')) { ev.stopImmediatePropagation(); var rx = document.getElementById('hab-rxtext'); dxRxGo(rx ? rx.value : ''); return; }
   if ((g = t.closest('[data-hab-ask]'))) { ev.stopImmediatePropagation(); dxAct({ t: 'habask', q: dxAttr(g, 'data-hab-ask') }); return; }
   if (t.closest('#hab-ask-go')) { ev.stopImmediatePropagation(); var ai = document.getElementById('hab-ask'); dxAct({ t: 'habask', q: ai ? ai.value : '' }); return; }
 
@@ -7498,7 +7498,7 @@ function dxKeyCapture(ev) {
     return;
   }
   if (id === 'hab-ask') { ev.preventDefault(); ev.stopImmediatePropagation(); dxAct({ t: 'habask', q: ev.target.value }); return; }
-  if (id === 'hab-rxtext') { ev.preventDefault(); ev.stopImmediatePropagation(); dxAct({ t: 'habrx', text: ev.target.value }); return; }
+  if (id === 'hab-rxtext') { ev.preventDefault(); ev.stopImmediatePropagation(); dxRxGo(ev.target.value); return; }
   if (id === 'hab-q') { ev.preventDefault(); ev.stopImmediatePropagation(); dxAct({ t: 'habset', q: ev.target.value }, { keep: false }); return; }
   if (id === 'oneline') { ev.preventDefault(); ev.stopImmediatePropagation(); dxAct({ t: 'oneline', text: ev.target.value }); ev.target.value = ''; return; }
 }
@@ -7563,6 +7563,21 @@ function dxSaveSR() {
 }
 function dxSaveCUS() {
   try { localStorage.setItem('gaonjari_dx_custom_rx_v1', JSON.stringify(CUS)); } catch (e) {}
+}
+
+/* ── 처방 입력 칸에 상용방 이름을 적었을 때 ──────────────────────────
+   예: “내가 등록해 둔 이름”처럼 상용방 이름·별칭 하나만 적고 적용하면,
+   그 상용방을 먼저 켜고 이어서 입력칸 규칙대로 다른 처방을 정리합니다.
+   (표준 합방기 549방에 없는 이름이라 그냥 넘기면 아무 일도 일어나지 않습니다) */
+function dxRxCustomOnly(text) {
+  var parts = String(text || '').split(/[,\n;\/·，、]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (parts.length !== 1) return null;
+  try { return cusMatchName(parts[0]); } catch (e) { return null; }
+}
+function dxRxGo(text) {
+  var c = dxRxCustomOnly(text);
+  if (c && !cusIsOn(c.id)) dxAct({ t: 'cus', a: 'toggle', id: c.id });
+  dxAct({ t: 'habrx', text: String(text || '') });
 }
 
 /* ── ⭐ 내 상용방 가져오기 링크(#rx=…) ───────────────────────────────
