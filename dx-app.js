@@ -7154,6 +7154,9 @@ window.__dxLocked = function () {
 
 function dxBoot() {
   DXAPI.ready = true;
+  /* 이 기기에 저장해 둔 상용방을 먼저 읽습니다 — 읽지 않은 빈 목록을 서버에 보내면
+     돌아온 빈 목록으로 저장분이 지워지므로, 첫 그림 전에 반드시 불러 둡니다. */
+  try { cusLoad(); } catch (e) {}
   /* 주소 # 뒤에 담긴 상용방이 있으면 이 기기 저장소에 먼저 넣고 그립니다 */
   var imp = null;
   try { imp = dxImportHashCustoms(); } catch (e) {}
