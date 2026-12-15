@@ -7154,8 +7154,13 @@ window.__dxLocked = function () {
 
 function dxBoot() {
   DXAPI.ready = true;
+  /* 주소 # 뒤에 담긴 상용방이 있으면 이 기기 저장소에 먼저 넣고 그립니다 */
+  var imp = null;
+  try { imp = dxImportHashCustoms(); } catch (e) {}
   try { dxLoadSR(); } catch (e) {}
   dxPatchPathnum();
+  if (imp && imp.saved) setTimeout(function () { toast('내 상용방 ' + imp.saved + '개를 이 기기에 저장했습니다'); }, 900);
+  if (imp && imp.bad && imp.bad.length) setTimeout(function () { toast('가져오지 못한 상용방: ' + imp.bad.join(', ')); }, 2200);
   dxApplyRole();
   dxRender(['panel', 'results']);
   try { firstRunHelp(); } catch (e) {}
@@ -7555,6 +7560,58 @@ function dxSaveSR() {
 }
 function dxSaveCUS() {
   try { localStorage.setItem('gaonjari_dx_custom_rx_v1', JSON.stringify(CUS)); } catch (e) {}
+}
+
+/* ── ⭐ 내 상용방 가져오기 링크(#rx=…) ───────────────────────────────
+   등록해 둔 상용방 묶음을 주소의 # 뒤에 담아 옮깁니다. 기기마다 링크를 한 번
+   열면 그 기기의 브라우저 저장소(상용방 키 그대로)에 들어가고, # 뒤는 서버로
+   보내지 않으므로 서버도 다른 화면도 이 내용을 받지 않습니다. 링크를 열 때마다
+   같은 내용으로 다시 저장되니, 저장이 지워져도 링크만 다시 열면 돌아옵니다.
+   담는 형식 — JSON을 URL-safe base64로:
+     [{ id, name, kind:'herb'|'rx', herbs:'약재 용량, …', rx:'처방 조합, …', note, alias:'별칭|별칭' }]
+   들어온 묶음은 상용방 저장소에만 들어가고, 화면 코드·서버 코드·저장소 파일에는
+   남지 않습니다(계산할 때 지금처럼 이 기기의 목록이 그때그때 서버로 갑니다). */
+function dxB64Text(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  try { return new TextDecoder('utf-8').decode(bytes); } catch (e) { return bin; }
+}
+function dxImportHashCustoms() {
+  var m = String(location.hash || '').match(/[#&]rx=([^&]+)/);
+  if (!m) return { saved: 0, bad: [] };
+  var list = null;
+  try { list = JSON.parse(dxB64Text(decodeURIComponent(m[1]))); } catch (e) { return { saved: 0, bad: [] }; }
+  if (!list || !list.length) return { saved: 0, bad: [] };
+  cusLoad();
+  var saved = 0, bad = [];
+  list.forEach(function (it) {
+    if (!it || !it.name) return;
+    var name = String(it.name).slice(0, 40);
+    var kind = it.kind === 'rx' ? 'rx' : 'herb';
+    var rx = String(it.rx || '').slice(0, 200);
+    var herbs = String(it.herbs || '').slice(0, 1200);
+    if (kind === 'rx' ? !rx : !herbs) { bad.push(name); return; }
+    var id = it.id ? String(it.id).slice(0, 40) : cusNewId();
+    var rec = {
+      id: id, name: name, kind: kind, rx: kind === 'rx' ? rx : '', herbs: kind === 'herb' ? herbs : '',
+      note: String(it.note || '').slice(0, 120), alias: String(it.alias || '').slice(0, 300),
+      at: new Date().toISOString()
+    };
+    var prev = cusById(id);
+    if (prev && prev.name === rec.name && prev.kind === rec.kind && prev.rx === rec.rx && prev.herbs === rec.herbs) return;
+    if (prev) {
+      delete CUS_ON[id];
+      prev.name = rec.name; prev.kind = rec.kind; prev.rx = rec.rx; prev.herbs = rec.herbs;
+      prev.note = rec.note || prev.note; prev.alias = rec.alias || prev.alias; prev.at = rec.at;
+    } else {
+      CUS.list.push(rec);
+    }
+    saved++;
+  });
+  if (saved) cusSave();
+  return { saved: saved, bad: bad };
 }
 
 /* IT 로컬 저장(환자 기록·상용방·대화)은 원본 그대로 이 기기에 남깁니다 */
