@@ -6627,7 +6627,11 @@ function rotSet(on){
 function rotSync(){
   var on = false;
   try{ on = localStorage.getItem('gaonjari_dx_force_land') === '1'; }catch(e){}
-  if(on) rotSet(true);
+  if(on){
+    try{ document.documentElement.classList.add('force-land'); }catch(e){}
+    var b = document.getElementById('btn-rot');
+    if(b) b.setAttribute('aria-pressed', 'true');
+  }
 }
 document.addEventListener('click', function(ev){
   var g;
@@ -6856,7 +6860,6 @@ function dxFail(j) {
 
 /* 보낼 때 사진(주소가 긴 dataURL)은 뺍니다 — 입력 상태만 갑니다 */
 function dxSession() {
-  try { qtSave(); } catch (e) {}
   var s = S;
   var keepPhoto = s.meta && s.meta.photo;
   if (keepPhoto) { try { s.meta.photo = null; } catch (e2) {} }
@@ -6891,15 +6894,24 @@ function dxAdopt(r) {
   if (keepPhoto) S.meta.photo = keepPhoto;
   if (keepPat) S.meta.patientId = keepPat;
   if (keepBirth) { ['_birthTyped', '_newsex', '_newcal', '_newblood', '_newpreg', '_smCal'].forEach(function (k) { if (keepBirth === S.pt._birthTyped && k === '_birthTyped') S.pt[k] = keepBirth; }); }
+  var prevSrJson = JSON.stringify(SR.list || []);
+  var prevCusJson = JSON.stringify(CUS.list || []);
+  var prevQtJson = JSON.stringify(QT.turns || []);
   var sr = ses.SR;
   SR.list = sr.list; SR.sel = sr.sel; SR.cmp = sr.cmp; SR.q = sr.q; SR.rel = sr.rel;
   SR.view = sr.view; SR.edit = sr.edit; SR.dw = sr.dw; SR.seun = sr.seun; SR.month = sr.month;
   if (sr.form) SR.form = sr.form;
   SR.loaded = true;
-  if (ses.CUS) { CUS.list = ses.CUS.list; dxSaveCUS(); }
-  if (ses.SR) dxSaveSR();
+  if (ses.CUS) {
+    CUS.list = ses.CUS.list;
+    if (JSON.stringify(CUS.list || []) !== prevCusJson) dxSaveCUS();
+  }
+  if (ses.SR && JSON.stringify(SR.list || []) !== prevSrJson) dxSaveSR();
   if (ses.CUS_ON) { Object.keys(CUS_ON).forEach(function (k) { delete CUS_ON[k]; }); Object.assign(CUS_ON, ses.CUS_ON); }
-  if (ses.QT) QT.turns = ses.QT.turns;
+  if (ses.QT) {
+    QT.turns = ses.QT.turns;
+    if (JSON.stringify(QT.turns || []) !== prevQtJson) { try { qtSave(); } catch (e) {} }
+  }
   if (ses.TRK) { TRK.mode = ses.TRK.mode === 'pub' ? 'pub' : 'personal'; dxPaintTrkLabel(); }
   if (ses.dict) {
     /* 지금 처방 사전 검색칸을 치고 있으면 서버가 돌려준 옛 검색어로 덮지 않습니다 */
@@ -7089,6 +7101,7 @@ function dxAct(a, opt) {
     dxPost({ op: 'act', tab: a.tab || S.meta.mode, a: a, session: dxSession() }, function (r) {
       if (sv !== DXAPI.sv) { dxAdopt(r); done(); return; }   /* 상태는 받되 화면은 새로 그립니다 */
       dxAdopt(r); dxApply(r); if (k) dxScrollBack(k);
+      if (opt.then) { try { opt.then(r); } catch (e) {} }
       done();
     }, function (j) { dxFail(j); done(); });
   });
@@ -7408,6 +7421,35 @@ function dxClickCapture(ev) {
   if ((g = t.closest('[data-qai-hab]'))) {
     ev.stopImmediatePropagation();
     dxAct({ t: 'hab', op: 'add', n: dxAttr(g, 'data-qai-hab') || '', q: '' });
+    return;
+  }
+  /* 45차 — 질문창에서 체크한 처방들을 합방기로 한 번에 담기 */
+  if ((g = t.closest('[data-qai-habsel]'))) {
+    ev.stopImmediatePropagation();
+    var htid = dxAttr(g, 'data-qai-habsel') || '';
+    var htt = (QT.turns || []).filter(function (x) { return x.id === htid; })[0];
+    var hnames = (htt && htt.sel && htt.sel.length) ? htt.sel.slice() : [];
+    if (!hnames.length) { toast('합방기로 담을 처방을 먼저 체크해 주십시오'); return; }
+    dxAct({ t: 'hab', op: 'addmany', names: hnames }, { keep: false, then: function () {
+      var hb = document.getElementById('hab-card') || document.getElementById('hab-result');
+      if (hb && hb.scrollIntoView) { try { hb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+      toast(hnames.length + '방을 합방기에 담았습니다 — [확인 · 합방기 적용]을 누르십시오');
+    } });
+    return;
+  }
+  /* 45차 — 탕전실 열기/전송: owner=옥천당, guest=본사 탕전실(문안 복사) */
+  if ((g = t.closest('[data-tang-open]'))) {
+    ev.stopImmediatePropagation();
+    var tk = dxAttr(g, 'data-tang-open') || '';
+    if (tk === 'okd') {
+      if (DXAPI.mini) dxOpenExt('https://www.okchundang.com/', '옥천당 탕전실을 열었습니다', '옥천당: www.okchundang.com — 의뢰 문안을 복사해 붙여 넣으십시오');
+      else { try { window.open('https://www.okchundang.com/', '_blank', 'noopener'); } catch (e) {} toast('옥천당 탕전실을 열었습니다'); }
+    } else {
+      dxExtra('tang', function (r) {
+        if (r && r.text) { copyText(r.text); toast('본사 탕전실 전송 문안을 복사했습니다 — 본사 탕전실 접수처로 보내 주십시오'); }
+        else toast('먼저 합방을 확정해 주십시오');
+      });
+    }
     return;
   }
   if (t.closest('[data-qc-print]')) { ev.stopImmediatePropagation(); dxDoPrint(); return; }

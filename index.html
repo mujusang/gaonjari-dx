@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>가온자리 진단툴 · 41차 만능 질문창 — 복진 Q&amp;A·처방 조합 합방</title>
+<title>가온자리 진단툴 · 45차 중경 솔루션 — 처방 분석·차트 반영·탕전실</title>
 <link rel="icon" href="data:,">
 <style>
 
@@ -1791,6 +1791,24 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
 .qcb-warn{font-size:11.8px;color:#7c3413;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 9px;line-height:1.55}
 .qcb-acts{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:520px){ .qai-src{width:100%;margin-left:0} }
+/* ══ 45차 (2026-12-18) — 중경 솔루션 · 처방 후보 펼침(원문·해석) · 섹션 카드 ══ */
+.qc-rxitem{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:start}
+.qc-rxsel{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.qc-rxsel input{width:17px;height:17px;accent-color:var(--brand);flex:none}
+.qc-rxitem .qc-rxw{font-size:11.5px;color:var(--ink3);line-height:1.45}
+.qc-rxd{border-top:1px dashed var(--line);padding-top:4px}
+.qc-rxd summary{cursor:pointer;font-size:11.5px;font-weight:800;color:var(--brand);list-style:none;display:flex;align-items:center;gap:4px}
+.qc-rxd summary::-webkit-details-marker{display:none}
+.qc-rxd summary::before{content:'▸';font-size:10px}
+.qc-rxd[open] summary::before{content:'▾'}
+.qc-rxdoc{margin-top:5px;display:flex;flex-direction:column;gap:3px;background:#fbfdfc;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.qc-rxd-line{font-size:11.8px;line-height:1.55;color:var(--ink2);word-break:break-word}
+.qc-rxd-line b{color:var(--brand);font-weight:800;margin-right:4px}
+.qai-secs{display:flex;flex-direction:column;gap:6px}
+.qai-sec{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 10px}
+.qai-sech{font-size:11.5px;font-weight:800;color:var(--brand);margin-bottom:2px}
+.qai-sect{font-size:12.8px;line-height:1.6;color:var(--ink2);word-break:break-word}
+
 
 </style>
 </head>
@@ -1815,7 +1833,7 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
     <div class="brand">
       <b>가온자리 진단툴</b>
       <span>문진·복진 → 육경병 변증 → 탕약·침 제안</span>
-      <span class="ver">v41 만능 질문창</span>
+      <span class="ver">v45 중경 솔루션</span>
     </div>
     <div class="tabs" role="tablist" aria-label="입력 방식">
       <button role="tab" id="tab-quick" aria-selected="true" aria-controls="panel-quick" data-mode="quick">🩺 오늘 진료<em>묻고 기록</em></button>
@@ -1997,6 +2015,6 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
   </div>
 </noscript>
 
-<script src="dx-app.js?v=109"></script>
+<script src="dx-app.js?v=110"></script>
 </body>
 </html>
