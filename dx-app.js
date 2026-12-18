@@ -7437,16 +7437,23 @@ function dxClickCapture(ev) {
     } });
     return;
   }
-  /* 45차 — 탕전실 열기/전송: owner=옥천당, guest=본사 탕전실(문안 복사) */
+  /* 45차 — 탕전실 열기/전송: owner=옥천당, guest=본사 탕전실(문안 복사 + 공동탕전실 jkmed.co.kr/tang 열기) */
   if ((g = t.closest('[data-tang-open]'))) {
     ev.stopImmediatePropagation();
     var tk = dxAttr(g, 'data-tang-open') || '';
     if (tk === 'okd') {
-      if (DXAPI.mini) dxOpenExt('https://www.okchundang.com/', '옥천당 탕전실을 열었습니다', '옥천당: www.okchundang.com — 의뢰 문안을 복사해 붙여 넣으십시오');
+      if (DXAPI.mini) dxOpenLink('https://www.okchundang.com/', '옥천당 탕전실을 열었습니다', '옥천당: www.okchundang.com — 의뢰 문안을 복사해 붙여 넣으십시오');
       else { try { window.open('https://www.okchundang.com/', '_blank', 'noopener'); } catch (e) {} toast('옥천당 탕전실을 열었습니다'); }
+    } else if (tk === 'hq') {
+      dxExtra('tang', function (r) {
+        if (!(r && r.text)) { toast('먼저 합방을 확정해 주십시오'); return; }
+        copyText(r.text);
+        if (DXAPI.mini) dxOpenLink('http://jkmed.co.kr/tang', '전송 문안을 복사했습니다 — 열린 공동탕전실에 붙여 넣으십시오', '전송 문안을 복사했습니다 — 공동탕전실(jkmed.co.kr/tang)에 접속해 붙여 넣으십시오');
+        else { try { window.open('http://jkmed.co.kr/tang', '_blank', 'noopener'); } catch (e) {} toast('전송 문안을 복사했습니다 — 공동탕전실(jkmed.co.kr/tang)에 붙여 넣으십시오'); }
+      });
     } else {
       dxExtra('tang', function (r) {
-        if (r && r.text) { copyText(r.text); toast('본사 탕전실 전송 문안을 복사했습니다 — 본사 탕전실 접수처로 보내 주십시오'); }
+        if (r && r.text) { copyText(r.text); toast('본사 탕전실 전송 문안을 복사했습니다'); }
         else toast('먼저 합방을 확정해 주십시오');
       });
     }
@@ -7801,6 +7808,14 @@ document.addEventListener('click', dxClickCapture, true);
 document.addEventListener('input', dxInputCapture, true);
 document.addEventListener('change', dxChangeCapture, true);
 document.addEventListener('keydown', dxKeyCapture, true);
+
+/* 바깥 주소 열기 — 새 창이 막히면 주소를 안내 토스트로 보여 줍니다 */
+function dxOpenLink(url, okMsg, altMsg){
+  var w = null;
+  try { w = window.open(url, '_blank'); } catch (e) {}
+  if (w) { try { w.opener = null; } catch (e) {} toast(okMsg); } else { toast(altMsg); }
+  return w;
+}
 
 /* ── 시작 — 잠금 확인 ─────────────────────────────────────────────── */
 (function dxStart() {
