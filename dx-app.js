@@ -6836,9 +6836,9 @@ function dxHeaders() {
   return h;
 }
 
-function dxPost(body, cb, fail) {
+function dxPost(body, cb, fail, ms) {
   var ctl = (window.AbortController) ? new AbortController() : null;
-  var to = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 20000);
   fetch(dxUrl(), { method: 'POST', headers: dxHeaders(), body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
     .then(function (r) { return r.json().then(function (j) { j.__status = r.status; return j; }); })
     .then(function (j) { clearTimeout(to); if (j && j.ok) { cb(j); } else { (fail || dxFail)(j); } })
@@ -6871,8 +6871,10 @@ function dxSession() {
     dict: { q: DICT_Q, fam: DICT_FAM },
     qc: { txt: QC.txt, openFull: QC.openFull },
     cusUI: CUS_UI,
-    pat: (PS && PS.list ? PS.list.slice(0, 200).map(function (p) {
-      return { id: p.id, name: p.name, sex: p.sex || '', birth: p.birth || '', rrn6: p.rrn6 || '' };
+    pat: (PS && PS.list ? PS.list.slice(0, 300).map(function (p) {
+      var lv = null; try { var l = latestVisit(p); lv = l ? l.at : ''; } catch (e) {}
+      return { id: p.id, name: p.name, sex: p.sex || '', birth: p.birth || '', realBirth: p.realBirth || '',
+        rrn6: p.rrn6 || '', phone: p.phone || '', lv: lv || '', nv: (p.visits || []).length };
     }) : [])
   };
   if (keepPhoto) { try { s.meta.photo = keepPhoto; } catch (e3) {} }
@@ -7100,6 +7102,91 @@ function dxExtra(kind, cb) {
   });
 }
 
+
+/* ── 41차 만능 질문창 — ask op (의도 판별 + AI 근거 답) ─────────────────
+   질문 하나를 서울 서버로 보내면 서버가 의도를 가려 카드 한 턴을 만들어 돌려줍니다.
+   · 증상·복진 → 규칙 엔진 처방 카드 · 처방 조합 → 합방 카드 · 처방 설명 → 처방 카드
+   · 원전·침자리·복감별 → Gemini Flash 근거 답(근거·출처·면책 표시)
+   AI 답은 30초 가까이 걸릴 수 있어 이 요청만 55초를 기다립니다. */
+function dxAsk() {
+  var box = document.getElementById('qc-text');
+  var txt = String(box ? box.value : (typeof QC !== 'undefined' ? QC.txt : '') || '').trim();
+  if (!txt) { if (box) box.focus(); return; }
+  var btn = document.getElementById('qc-go');
+  if (btn) { btn.disabled = true; btn.textContent = '찾는 중…'; }
+  dxQueue(function (done) {
+    dxPost({ op: 'ask', tab: 'quick', q: txt, session: dxSession() }, function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = '묻기'; }
+      dxAdopt(r); dxApply(r);
+      /* 보낸 글은 입력칸에서 비웁니다 — 서버 세션이 방금 글을 textarea 값으로 되돌리지 않게 */
+      QC.txt = '';
+      var bx = document.getElementById('qc-text'); if (bx) bx.value = '';
+      var turns = (r.session && r.session.QT && r.session.QT.turns) || [];
+      var lastName = turns.length ? turns[turns.length - 1].id : '';
+      var te = lastName ? document.getElementById('qt-' + lastName) : null;
+      if (te && te.scrollIntoView) { try { te.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { te.scrollIntoView(); } }
+      done();
+    }, function (j) {
+      if (btn) { btn.disabled = false; btn.textContent = '묻기'; }
+      var code = j && j.error && j.error.code;
+      if (code === 'ask_busy') {
+        toast((j.error && j.error.message) || '지금은 잠시 답이 지연됩니다. 잠시 뒤 다시 물어 주십시오.');
+        if (box) { box.value = txt; QC.txt = txt; }
+      } else if (code === 'ask_empty') { if (box) box.focus(); }
+      else dxFail(j);
+      done();
+    }, 55000);
+  });
+}
+
+/* 질문창의 처방 확정 → 이 기기 환자 차트에 진료 기록 한 건 저장.
+   진료 기록 내용은 서울 서버가 만들고(qtvisit), 저장은 이 브라우저(localStorage)가 합니다. */
+function dxQtRecord(opt) {
+  opt = opt || {};
+  var body = { t: 'qtvisit' };
+  if (opt.tid) body.tid = opt.tid;
+  if (opt.gix !== undefined) {
+    body.gix = opt.gix;
+    var dEl = document.getElementById('qt-date-' + opt.gix);
+    if (dEl && dEl.value) body.dt = dEl.value;
+    var bEl = document.getElementById('qt-birth-' + opt.gix);
+    opt.birth = bEl ? normDate(bEl.value) : '';
+    opt.sex = QT_SEX[opt.gix] || '';
+  }
+  dxQueue(function (done) {
+    dxPost({ op: 'act', tab: 'quick', a: body, session: dxSession() }, function (r) {
+      if (!r.visit) {
+        dxAdopt(r); dxApply(r);
+        toast(r.toast || '기록을 만들지 못했습니다');
+        done(); return;
+      }
+      var v = r.visit, p = r.pid ? findPat(r.pid) : null;
+      if (!p) {
+        var cands = PS.list.filter(function (x) { return x.name === r.who; });
+        if (cands.length === 1) p = cands[0];
+      }
+      if (!p) {
+        if (PAT.mode === 'locked') { toast('환자 기록이 잠겨 있습니다 — 환자 관리 탭에서 잠금을 먼저 풀어 주십시오'); done(); return; }
+        p = upsertPatient({ name: r.who, birth: opt.birth || '', realBirth: opt.birth || '', birthSrc: opt.birth ? 'real' : '', sex: opt.sex || '' });
+      }
+      if (!p) { toast('환자를 만들지 못했습니다'); done(); return; }
+      p.visits = p.visits || [];
+      p.visits.push(v);
+      p.updated = nowISO();
+      if (!p.name && r.who) p.name = r.who;
+      if (!savePS()) { done(); return; }
+      var ids = r.turnIds || [];
+      if (!ids.length && opt.tid) ids = [opt.tid];
+      QT.turns.forEach(function (t) { if (ids.indexOf(t.id) >= 0) { t.pid = p.id; t.rec = { at: v.at, pid: p.id }; } });
+      qtSave();
+      try { renderPatList(); } catch (e) {}
+      toast(patLabel(p) + ' — ' + String(v.at || '').slice(0, 10) + ' 차트에 기록했습니다' + (r.sel && r.sel.length ? ' (' + r.sel.join(' · ') + ')' : ''));
+      done();
+      dxRender(['panel', 'results']);
+    }, function (j) { dxFail(j); done(); });
+  });
+}
+
 /* ── 원본 그리기 함수를 서버로 바꿔 답니다 ────────────────────────── */
 var __dxOrigPanels = renderPanels;
 var __dxOrigResults = renderResults;
@@ -7302,8 +7389,43 @@ function dxClickCapture(ev) {
   /* 빠른 대화 */
   if (t.closest('#qc-go')) {
     ev.stopImmediatePropagation();
-    var qcIn = document.getElementById('qc-text');
-    dxAct({ t: 'qc', text: qcIn ? qcIn.value : '' });
+    dxAsk();
+    return;
+  }
+  /* 41차 만능 질문창 — AI 답 카드 · 합방 카드 · 대화 조작 */
+  if ((g = t.closest('[data-qai-again]'))) {
+    ev.stopImmediatePropagation();
+    var agb = document.getElementById('qc-text');
+    if (agb) { try { agb.focus({ preventScroll: true }); } catch (e) { agb.focus(); } }
+    return;
+  }
+  if ((g = t.closest('[data-qai-ask]'))) {
+    ev.stopImmediatePropagation();
+    var aqb = document.getElementById('qc-text');
+    if (aqb) { aqb.value = dxAttr(g, 'data-qai-ask') || ''; QC.txt = aqb.value; try { aqb.focus({ preventScroll: true }); } catch (e) { aqb.focus(); } }
+    return;
+  }
+  if ((g = t.closest('[data-qai-hab]'))) {
+    ev.stopImmediatePropagation();
+    dxAct({ t: 'hab', op: 'add', n: dxAttr(g, 'data-qai-hab') || '', q: '' });
+    return;
+  }
+  if (t.closest('[data-qc-print]')) { ev.stopImmediatePropagation(); dxDoPrint(); return; }
+  if ((g = t.closest('[data-qt-clear]'))) {
+    ev.stopImmediatePropagation();
+    dxAct({ t: 'qc', qtclear: 1 });
+    return;
+  }
+  if ((g = t.closest('[data-qt-rec]'))) { ev.stopImmediatePropagation(); dxQtRecord({ tid: dxAttr(g, 'data-qt-rec') }); return; }
+  if ((g = t.closest('[data-qt-grec]'))) { ev.stopImmediatePropagation(); dxQtRecord({ gix: parseInt(dxAttr(g, 'data-qt-grec'), 10) }); return; }
+  if ((g = t.closest('[data-qt-again]'))) {
+    ev.stopImmediatePropagation();
+    var tnb = document.getElementById('qc-text');
+    if (tnb) {
+      var lt = QT.turns.length ? QT.turns[QT.turns.length - 1] : null;
+      if (!tnb.value && lt && lt.who) tnb.value = lt.who + ' ';
+      try { tnb.focus({ preventScroll: true }); } catch (e) { tnb.focus(); }
+    }
     return;
   }
   if ((g = t.closest('[data-qt-nara]'))) { ev.stopImmediatePropagation(); copyText(dxAttr(g, 'data-qt-nara')); return; }
@@ -7494,7 +7616,7 @@ function dxKeyCapture(ev) {
   var id = ev.target && ev.target.id;
   if (id === 'qc-text' && !ev.shiftKey && !ev.isComposing) {
     ev.preventDefault(); ev.stopImmediatePropagation();
-    dxAct({ t: 'qc', text: ev.target.value });
+    dxAsk();
     return;
   }
   if (id === 'hab-ask') { ev.preventDefault(); ev.stopImmediatePropagation(); dxAct({ t: 'habask', q: ev.target.value }); return; }

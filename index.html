@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>가온자리 진단툴 · 40차 복진 세분화 — 심하 3종·천추·복만</title>
+<title>가온자리 진단툴 · 41차 만능 질문창 — 복진 Q&amp;A·처방 조합 합방</title>
 <link rel="icon" href="data:,">
 <style>
 
@@ -1755,6 +1755,43 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
   .tl-row{grid-template-columns:64px minmax(0,1fr)}
   .sm-edit{flex-direction:column;align-items:stretch}
 }
+/* ══ 41차 (2026-12-18) — 만능 질문창 AI 답 카드 · 처방 조합 합방 카드 ══ */
+.qai{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qai-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qai-badge{font-size:10.5px;font-weight:800;letter-spacing:.02em;background:#eef2fd;color:#2c4a91;border:1px solid #cfdaf7;border-radius:7px;padding:1px 7px}
+.qai-intent{font-size:11px;font-weight:800;color:var(--brand);background:var(--soft);border-radius:7px;padding:1px 7px}
+.qai-src{font-size:10.5px;color:var(--ink3);margin-left:auto}
+.qai-title{font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink);line-height:1.4;word-break:keep-all}
+.qai-concl{font-size:13.8px;line-height:1.62;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;word-break:break-word}
+.qai-points{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:5px}
+.qai-points li{font-size:12.8px;line-height:1.58;color:var(--ink2);word-break:break-word}
+.qai-ref{display:inline-block;font-size:10.5px;font-weight:800;color:#2c4a91;background:#eef2fd;border-radius:6px;padding:0 5px;margin-left:2px;white-space:nowrap}
+.qai-sources{font-size:11.5px;color:var(--ink2);background:#fafcfb;border:1px dashed var(--line);border-radius:9px;padding:7px 9px}
+.qai-sources b{display:block;font-size:11px;color:var(--ink3);margin-bottom:3px}
+.qai-sources ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:2px}
+.qai-sources li{word-break:break-word;line-height:1.5}
+.qai-fu{display:flex;flex-wrap:wrap;gap:5px}
+.qai-fub{text-align:left;border:1px solid #cfe4da;background:#f6fbf8;border-radius:16px;padding:5px 10px;font-size:11.8px;color:var(--brand);line-height:1.4;max-width:100%;word-break:break-word}
+.qai-fub:hover{background:var(--soft)}
+.qai-note{font-size:11.3px;color:#7a6320;background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:8px;padding:5px 8px;line-height:1.5}
+.qai-acts{display:flex;flex-wrap:wrap;gap:6px}
+.qcb{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qcb-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qcb-badge{font-size:10.5px;font-weight:800;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-line);border-radius:7px;padding:1px 7px}
+.qcb-src{font-size:10.5px;color:var(--ink3)}
+.qcb-parts{display:flex;flex-wrap:wrap;gap:5px}
+.qcb-parts span{font-size:12.3px;font-weight:700;background:var(--soft);color:var(--brand);border-radius:8px;padding:3px 8px}
+.qcb-parts b{color:var(--gold)}
+.qcb-parts i{font-style:normal;font-weight:600;font-size:10.5px;color:var(--ink3);margin-left:3px}
+.qcb-herbs{display:flex;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 9px}
+.qcb-herbs span{font-size:12px;color:var(--ink2);white-space:nowrap}
+.qcb-herbs b{color:var(--ink);font-weight:800}
+.qcb-tot{font-size:12.6px;color:var(--ink2);line-height:1.55}
+.qcb-tot b{color:var(--ink)}
+.qcb-warn{font-size:11.8px;color:#7c3413;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 9px;line-height:1.55}
+.qcb-acts{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:520px){ .qai-src{width:100%;margin-left:0} }
+
 </style>
 </head>
 <body class="locked">
@@ -1778,7 +1815,7 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
     <div class="brand">
       <b>가온자리 진단툴</b>
       <span>문진·복진 → 육경병 변증 → 탕약·침 제안</span>
-      <span class="ver">v40 복진</span>
+      <span class="ver">v41 만능 질문창</span>
     </div>
     <div class="tabs" role="tablist" aria-label="입력 방식">
       <button role="tab" id="tab-quick" aria-selected="true" aria-controls="panel-quick" data-mode="quick">🩺 오늘 진료<em>묻고 기록</em></button>
@@ -1960,6 +1997,6 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
   </div>
 </noscript>
 
-<script src="dx-app.js?v=105"></script>
+<script src="dx-app.js?v=106"></script>
 </body>
 </html>
