@@ -7103,11 +7103,11 @@ function dxExtra(kind, cb) {
 }
 
 
-/* ── 41차 만능 질문창 — ask op (의도 판별 + AI 근거 답) ─────────────────
+/* ── 41차 만능 질문창 — ask op (의도 판별 + 정본 근거 답) ─────────────────
    질문 하나를 서울 서버로 보내면 서버가 의도를 가려 카드 한 턴을 만들어 돌려줍니다.
    · 증상·복진 → 규칙 엔진 처방 카드 · 처방 조합 → 합방 카드 · 처방 설명 → 처방 카드
    · 원전·침자리·복감별 → Gemini Flash 근거 답(근거·출처·면책 표시)
-   AI 답은 30초 가까이 걸릴 수 있어 이 요청만 55초를 기다립니다. */
+   정본 근거 답은 30초 가까이 걸릴 수 있어 이 요청만 55초를 기다립니다. */
 function dxAsk() {
   var box = document.getElementById('qc-text');
   var txt = String(box ? box.value : (typeof QC !== 'undefined' ? QC.txt : '') || '').trim();
@@ -7392,7 +7392,7 @@ function dxClickCapture(ev) {
     dxAsk();
     return;
   }
-  /* 41차 만능 질문창 — AI 답 카드 · 합방 카드 · 대화 조작 */
+  /* 41차 만능 질문창 — 정본 근거 답 카드 · 합방 카드 · 대화 조작 */
   if ((g = t.closest('[data-qai-again]'))) {
     ev.stopImmediatePropagation();
     var agb = document.getElementById('qc-text');
