@@ -2872,7 +2872,7 @@ function qcLoadPatient(p, turn){ return null; }
 /* ── 화면 ──────────────────────────────────────────────────────── */
 function qcCard(){
   return '<div class="card live qc-card" id="qc-card">'+
-    '<h2><span class="no">🩺</span>오늘 진료 — 먼저 물으십시오<span class="src">이름·오늘 변화 → 바로 답 → 차트</span></h2>'+
+    '<h2><span class="no">🩺</span>만능 질문창 — 먼저 물으십시오<span class="src">이름·오늘 변화 → 바로 답 → 차트</span></h2>'+
     '<p class="card-sub">환자 <b>이름과 오늘의 복진·증상</b>을 말하듯 적으십시오. 차트가 없어도 <b>바로 아래에 대답이 뜨고</b>, 이어서 적으면 <b>같은 대화로 쌓입니다</b>. 대화는 이 기기에 <b>자동 임시 저장</b>되고, 나중에 <b>환자별 차트</b>로 옮깁니다.</p>'+
     '<div class="qc-in"><textarea class="inp" id="qc-text" rows="2" placeholder="예) 김옥순 오늘 어지럽고 복탄력 2 흉부 거안 3 현맥인데 어떤 처방이 좋을까요?">'+esc(QC.txt)+'</textarea>'+
     '<button class="btn primary qc-go" type="button" id="qc-go">묻기</button></div>'+
