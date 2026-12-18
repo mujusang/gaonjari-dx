@@ -7055,10 +7055,11 @@ function dxApply(r) {
   }
 }
 
-function copyText(t) {
+function copyText(t, doneMsg) {
   if (!t) return;
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('복사했습니다'); }).catch(function () { fallbackCopy(t); toast('복사했습니다'); });
-  else { fallbackCopy(t); toast('복사했습니다'); }
+  var dm = doneMsg || '복사했습니다';
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast(dm); }).catch(function () { fallbackCopy(t); toast(dm); });
+  else { fallbackCopy(t); toast(dm); }
 }
 
 /* ── 서버에 묻기 ───────────────────────────────────────────────────────
@@ -7447,9 +7448,10 @@ function dxClickCapture(ev) {
     } else if (tk === 'hq') {
       dxExtra('tang', function (r) {
         if (!(r && r.text)) { toast('먼저 합방을 확정해 주십시오'); return; }
-        copyText(r.text);
-        if (DXAPI.mini) dxOpenLink('http://jkmed.co.kr/tang', '전송 문안을 복사했습니다 — 열린 공동탕전실에 붙여 넣으십시오', '전송 문안을 복사했습니다 — 공동탕전실(jkmed.co.kr/tang)에 접속해 붙여 넣으십시오');
-        else { try { window.open('http://jkmed.co.kr/tang', '_blank', 'noopener'); } catch (e) {} toast('전송 문안을 복사했습니다 — 공동탕전실(jkmed.co.kr/tang)에 붙여 넣으십시오'); }
+        var hqMsg = '전송 문안을 복사했습니다 — 공동탕전실(jkmed.co.kr/tang)에 붙여 넣으십시오';
+        copyText(r.text, hqMsg);
+        if (DXAPI.mini) dxOpenLink('http://jkmed.co.kr/tang', hqMsg, hqMsg);
+        else { try { window.open('http://jkmed.co.kr/tang', '_blank', 'noopener'); } catch (e) {} toast(hqMsg); }
       });
     } else {
       dxExtra('tang', function (r) {
