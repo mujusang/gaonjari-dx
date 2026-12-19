@@ -30,3 +30,9 @@ cd work/gaonjari-dx && git add -A && git commit -m "40차 복진 세분화" && g
 - 차수 표기는 `index.html`의 `<title>`과 `<span class="ver">`, 그리고 `dx-app.js?v=`(캐시 갱신)에 있습니다.
 - 미니앱 2종(원장님용 `b3d704f1…` · 한의사용 `713d0396…`)은 `mini-apps/gaonjari-dx`와
   `work/dx-guest`를 거쳐 `mini-app update`로 올립니다(자세한 절차는 `work/dx-guest-build/README.md`).
+
+## 📘 공부하기 — 『중경방연구 2』 255방 완결본 (51차 · 2026-12-19)
+
+- header 의 **「📘 공부하기 (중경방연구 2 완결본)」** 단추 → `study.html`（`work/중경방연구2_완결본_20261219.html` 복사본 + 상단 「← 진단툴로」 링크).
+- 미니앱 2종(원장님용 `b3d704f1…` · 연재원장 공유 `713d0396…`)에는 같은 완결본을 gzip+base64 로 페이지에 넣어 iframe 덮개로 엽니다(미니앱 폴더는 .html 을 받지 않음).
+- 차수 v51 · `dx-app.js?v=113`.
