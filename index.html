@@ -1815,6 +1815,18 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
 @media (max-width:520px){ .qc-rxitem{grid-template-columns:minmax(0,1fr)} .qc-rxw{grid-column:auto} }
 
 
+
+/* ── 51차 — 📘 공부하기 (중경방연구 2 완결본) ───────────────────────────── */
+.btn.study-btn{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold);font-weight:800;text-decoration:none}
+.btn.study-btn:hover{background:#fbe9c3;color:var(--gold)}
+.head-actions .btn.study-btn span{display:inline}
+#study-overlay{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}
+#study-overlay[hidden]{display:none}
+#study-overlay .study-bar{flex:none;display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--brand);color:#fff}
+#study-overlay .study-bar b{font-size:13.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#study-overlay .study-bar span{font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#study-back{flex:none;border:0;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+#study-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
 </style>
 </head>
 <body class="locked">
@@ -1851,6 +1863,7 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
     </div>
     <div class="head-actions">
       <span class="curpat" id="cur-pat" hidden></span>
+      <a class="btn mini study-btn" id="btn-study" href="study.html" title="중경방연구 2 최종완성본(255방) — 유방별·가나다 색인·검색·상호 링크">📘 공부하기 <span>(중경방연구 2 완결본)</span></a>
       <button class="btn mini" id="btn-rot" title="화면이 돌아가지 않는 앱에서 가로로 보기 — 한 번 더 누르면 세로로 돌아갑니다">↔ <span>가로 보기</span></button>
       <button class="btn mini" id="btn-trk" data-x11trk="1" title="화면 모드 — 개인용(원장님 전용) / 배포용(외부용)" hidden>🔀 <span>개인용</span></button>
       <button class="btn mini" id="btn-help" title="사용법 — 처음 오셨다면 여기를 보십시오">📖 사용법</button>
@@ -1937,7 +1950,7 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
     <button type="button" class="btn primary" id="btn-fb2">💬 의견 · 불편 보내기</button>
     <span>어느 화면에서 무엇이 어떻게 되었는지 적어 주시면 바로 살펴보겠습니다.</span>
   </div>
-  <p class="foot-ver">가온자리 중경 솔루션 · v48</p>
+  <p class="foot-ver">가온자리 중경 솔루션 · v51</p>
 </footer>
 
 <div class="sheet" id="sheet-help" hidden>
@@ -2020,6 +2033,6 @@ html.force-land .back-fab{bottom:14px;right:auto;left:14px}
   </div>
 </noscript>
 
-<script src="dx-app.js?v=112"></script>
+<script src="dx-app.js?v=113"></script>
 </body>
 </html>
